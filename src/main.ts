@@ -9,9 +9,16 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
   const config = new DocumentBuilder()
-    .setTitle('MinIO NestJS')
-    .setDescription('File storage API powered by MinIO')
+    .setTitle('NestJS Platform')
+    .setDescription(
+      'Unified API platform.\n\n' +
+        '## Autentifikatsiya\n' +
+        '1. `GET /auth/login` — OneID sahifasiga yo\'naltiradi\n' +
+        '2. `GET /auth/callback` — JWT token qaytaradi\n' +
+        '3. Tokenni **Authorize** tugmasi orqali kiriting (`Bearer <token>`)',
+    )
     .setVersion('1.0')
+    .addBearerAuth()
     .build();
   SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config));
 

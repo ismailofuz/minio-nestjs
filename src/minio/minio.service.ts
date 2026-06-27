@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Client } from 'minio';
 import { Readable } from 'stream';
@@ -6,6 +6,7 @@ import { MINIO_CLIENT } from './minio.constants';
 
 @Injectable()
 export class MinioService implements OnModuleInit {
+  private readonly logger = new Logger(MinioService.name);
   private bucket: string;
 
   constructor(
@@ -16,9 +17,16 @@ export class MinioService implements OnModuleInit {
   }
 
   async onModuleInit() {
-    const exists = await this.client.bucketExists(this.bucket);
-    if (!exists) {
-      await this.client.makeBucket(this.bucket);
+    try {
+      const exists = await this.client.bucketExists(this.bucket);
+      if (!exists) {
+        await this.client.makeBucket(this.bucket);
+        this.logger.log(`Bucket "${this.bucket}" yaratildi`);
+      }
+    } catch (err) {
+      this.logger.warn(
+        `MinIO ga ulanib bo'lmadi — fayl operatsiyalari ishlamaydi. Sabab: ${(err as Error).message}`,
+      );
     }
   }
 
